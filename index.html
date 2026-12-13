@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kelime Oyunu — Online Oda</title>
+  <style>
+    :root {
+      --bg1: #0a1424;
+      --bg2: #0d2638;
+      --bg3: #171230;
+      --turkuaz: #14c7c2;
+      --mor: #8f4df5;
+      --pembe: #f052a6;
+      --sari: #facc15;
+      --card: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100dvh;
+      color: #fff;
+      background: linear-gradient(145deg, var(--bg1), var(--bg2), var(--bg3));
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+    .center { text-align: center; }
+    .logo-hex {
+      width: 68px; height: 78px; margin: 8px auto 10px;
+      background: linear-gradient(135deg, var(--turkuaz), var(--mor));
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; font-weight: 900;
+    }
+    h1 { font-size: 26px; font-weight: 900; letter-spacing: 2px; }
+    .sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+    .label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--turkuaz); margin-bottom: 8px; display: block; }
+    input {
+      width: 100%; padding: 14px; border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1); color: #fff;
+      font-size: 16px; font-weight: 700; outline: none;
+    }
+    input:focus { border-color: var(--turkuaz); }
+    .btn {
+      width: 100%; padding: 15px; border: none; border-radius: 16px;
+      color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(90deg, var(--turkuaz), var(--mor)); }
+    .btn-pink { background: linear-gradient(90deg, var(--mor), var(--pembe)); }
+    .btn-ghost { background: rgba(255,255,255,0.1); border: 1px solid var(--border); font-size: 14px; padding: 12px; }
+    .btn-danger { background: rgba(240,82,166,0.28); border: 1px solid rgba(240,82,166,0.55); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .between { justify-content: space-between; }
+    .error-box {
+      background: rgba(251, 146, 60, 0.16); border: 1px solid rgba(251, 146, 60, 0.5);
+      color: #fdba74; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 600;
+    }
+    .pill {
+      padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+      font-variant-numeric: tabular-nums;
+    }
+    .room-code-big {
+      font-size: 36px; font-weight: 900; letter-spacing: 5px;
+      color: var(--turkuaz); font-family: ui-monospace, monospace; margin: 6px 0;
+    }
+    .player-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px; background: rgba(255,255,255,0.06);
+      border-radius: 14px; margin-bottom: 8px; font-weight: 700;
+    }
+    .badge-host {
+      font-size: 10px; font-weight: 900; padding: 4px 9px; border-radius: 999px;
+      background: rgba(250,204,21,0.2); color: var(--sari);
+    }
+    .score-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .score-strip::-webkit-scrollbar { display: none; }
+    .score-chip {
+      flex-shrink: 0; display: flex; gap: 6px; padding: 7px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      font-size: 13px; font-weight: 700;
+    }
+    .score-chip.active { background: rgba(143,77,245,0.4); border-color: var(--pembe); }
+    .score-chip span { color: var(--turkuaz); font-weight: 900; }
+    .clue-text {
+      font-size: 19px; font-weight: 700; text-align: center; line-height: 1.4;
+      min-height: 54px; display: flex; align-items: center; justify-content: center; margin-top: 8px;
+    }
+    .hex-board { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 14px 0; }
+    .hex-row { display: flex; gap: 5px; justify-content: center; }
+    .hex-tile {
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: rgba(255,255,255,0.13);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #fff; transition: transform 0.25s, background 0.25s;
+    }
+    .hex-tile.revealed {
+      background: linear-gradient(180deg, var(--turkuaz), #0a8fad);
+      transform: scale(1.04);
+    }
+    .toast {
+      text-align: center; font-size: 17px; font-weight: 900; padding: 10px 16px;
+      border-radius: 999px; margin: 4px auto; width: fit-content;
+    }
+    .toast.pos { background: rgba(20,199,194,0.2); color: var(--turkuaz); }
+    .toast.neg { background: rgba(240,82,166,0.2); color: var(--pembe); }
+    .toast.neu { background: rgba(250,204,21,0.2); color: var(--sari); }
+    .bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 8px 0 12px; }
+    .bar-fill { height: 100%; background: var(--turkuaz); transition: width 0.3s linear; }
+    .bar-fill.danger { background: var(--pembe); }
+    .app-link {
+      display: block; text-align: center; font-size: 13px; color: var(--turkuaz);
+      text-decoration: none; font-weight: 700; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 1. GİRİŞ EKRANI -->
+    <section id="view-entry" class="app">
+      <div class="center">
+        <div class="logo-hex">K</div>
+        <h1>KELİME OYUNU</h1>
+        <p class="sub">Her cihazdan canlı katılım • 10 kişiye kadar</p>
+      </div>
+
+      <div id="entry-error" class="error-box hidden"></div>
+
+      <div class="card">
+        <label class="label" for="player-name">OYUNCU ADIN</label>
+        <input id="player-name" type="text" placeholder="Örn: Zeynep" autocomplete="off" />
+      </div>
+
+      <div class="card">
+        <label class="label" for="room-code" style="color: var(--pembe);">ODA KODU</label>
+        <div class="row">
+          <input id="room-code" type="text" placeholder="Örn: KLM482" style="text-transform:uppercase; font-family:ui-monospace,monospace;" autocomplete="off" />
+          <button id="btn-join" class="btn btn-pink" style="width:auto; padding:14px 24px;">Katıl</button>
+        </div>
+        <a id="open-ios-app-link" class="app-link hidden" href="#">iOS Uygulamasında Aç</a>
+      </div>
+    </section>
+
+    <!-- 2. LOBİ EKRANI -->
+    <section id="view-lobby" class="app hidden">
+      <div class="row between">
+        <button id="btn-leave-lobby" class="btn btn-ghost" style="width:auto;">Çık</button>
+        <span id="lobby-mode-badge" class="pill"></span>
+      </div>
+
+      <div class="card center">
+        <span class="label" style="color:rgba(255,255,255,0.6);">ODA KODU</span>
+        <div id="lobby-code" class="room-code-big"></div>
+        <p class="sub">Oda kurucusu oyunu başlattığında sahne otomatik açılacak.</p>
+      </div>
+
+      <div class="card">
+        <div class="row between" style="margin-bottom:10px;">
+          <span class="label" style="margin:0;">ODADAKİ OYUNCULAR</span>
+          <span id="lobby-count" class="pill" style="color:var(--turkuaz);"></span>
+        </div>
+        <div id="lobby-players"></div>
+      </div>
+    </section>
+
+    <!-- 3. CANLI OYUN SAHNESİ -->
+    <section id="view-game" class="app hidden">
+      <div class="row between">
+        <button id="btn-leave-game" class="btn btn-ghost" style="width:auto; padding:8px 14px;">Çık</button>
+        <div class="row" style="gap:6px;">
+          <span id="g-qnum" class="pill">1/16</span>
+          <span id="g-main-timer" class="pill">04:00</span>
+          <span id="g-potential" class="pill" style="color:var(--turkuaz);">+400</span>
+        </div>
+      </div>
+
+      <div id="g-scores" class="score-strip"></div>
+
+      <div class="card">
+        <div class="row between">
+          <span id="g-cat" class="pill" style="background:rgba(143,77,245,0.35); font-size:11px;"></span>
+          <span id="g-len" class="sub" style="margin:0; font-weight:800;"></span>
+        </div>
+        <div id="g-clue" class="clue-text"></div>
+      </div>
+
+      <div id="g-hex-board" class="hex-board"></div>
+
+      <div id="g-toast" class="toast hidden"></div>
+
+      <!-- Kontroller: Playing (Sunuculu Mod) -->
+      <div id="ctrl-playing-host" class="hidden">
+        <button id="btn-buzz-host" class="btn btn-pink">Söz İste &amp; Cevapla (20 sn)</button>
+      </div>
+
+      <!-- Kontroller: Playing (Klavyeli Mod) -->
+      <div id="ctrl-playing-kbd" class="app hidden" style="gap:10px;">
+        <button id="btn-buzz-kbd" class="btn btn-pink">Süreyi Durdur &amp; Cevapla (20 sn)</button>
+        <button id="btn-letter" class="btn btn-ghost">Harf Al (-100 Puan)</button>
+      </div>
+
+      <!-- Kontroller: Answering -->
+      <div id="ctrl-answering" class="card hidden" style="background:rgba(0,0,0,0.4);">
+        <div class="row between">
+          <strong id="ans-speaker">Cevaplanıyor</strong>
+          <strong id="ans-timer" style="color:var(--turkuaz); font-size:18px;">20 sn</strong>
+        </div>
+        <div class="bar-bg"><div id="ans-bar" class="bar-fill" style="width:100%;"></div></div>
+
+        <p id="ans-wait-msg" class="center sub hidden" style="font-size:15px; color:#fff; padding:6px 0;"></p>
+
+        <div id="ans-kbd-box" class="app hidden" style="gap:10px;">
+          <div id="ans-wrong" class="error-box hidden" style="padding:8px 12px;">Yanlış tahmin, süre bitmeden tekrar dene!</div>
+          <input id="guess-input" type="text" placeholder="Cevabını yaz..." autocomplete="off" style="text-transform:uppercase;" />
+          <div class="row">
+            <button id="btn-pass" class="btn btn-danger">Pas Geç</button>
+            <button id="btn-submit-guess" class="btn btn-primary">Gönder</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontroller: Revealing -->
+      <div id="ctrl-revealing" class="center sub hidden" style="padding:10px;">
+        Sıradaki kelimeye geçiliyor...
+      </div>
+    </section>
+
+    <!-- 4. LİDERLİK TABLOSU -->
+    <section id="view-summary" class="app hidden">
+      <div class="center" style="margin-top:16px;">
+        <span class="label" style="color:rgba(255,255,255,0.6);">YARIŞMA BİTTİ</span>
+        <h1 style="background:linear-gradient(90deg,var(--turkuaz),var(--pembe)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">LİDERLİK TABLOSU</h1>
+      </div>
+      <div id="summary-list" class="card"></div>
+      <button id="btn-leave-summary" class="btn btn-ghost">Odadan Çık</button>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, updateDoc, onSnapshot, Timestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1if4ymXJq7gEaLyA_YsR4IodCmpTrvEg",
+      authDomain: "kelimeoyunu-b4b42.firebaseapp.com",
+      projectId: "kelimeoyunu-b4b42",
+      storageBucket: "kelimeoyunu-b4b42.firebasestorage.app",
+      messagingSenderId: "630450744456",
+      appId: "1:630450744456:web:7e9756dbc6e811e1b7033d",
+      measurementId: "G-WQLQ2WTV5K"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const playerId = localStorage.getItem("ko_web_pid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+    localStorage.setItem("ko_web_pid", playerId);
+
+    const nameInput = document.getElementById("player-name");
+    const codeInput = document.getElementById("room-code");
+    const iosLink = document.getElementById("open-ios-app-link");
+    const errorBox = document.getElementById("entry-error");
+
+    nameInput.value = localStorage.getItem("ko_web_name") || "";
+
+    const urlCode = (new URLSearchParams(window.location.search).get("room") || "").trim().toUpperCase();
+    if (urlCode) {
+      codeInput.value = urlCode;
+      iosLink.href = `kelimeoyunu://join/${urlCode}`;
+      iosLink.classList.remove("hidden");
+    }
+
+    let currentRoom = null;
+    let unsub = null;
+    let lastRenderKey = "";
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    const normTr = (s) => String(s || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR").normalize("NFC");
+    const getChars = (w) => Array.from(String(w || "").toLocaleUpperCase("tr-TR"));
+    const getLetterIndices = (w) => getChars(w).reduce((a, ch, i) => { if (ch !== " ") a.push(i); return a; }, []);
+
+    function showView(id) {
+      ["view-entry", "view-lobby", "view-game", "view-summary"].forEach((v) => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.toggle("hidden", !msg);
+    }
+
+    function calcMainTime(room) {
+      if (room.status !== "playing") return room.mainTimeStored ?? 240;
+      const synced = room.mainTimeSyncedAt?.toDate ? room.mainTimeSyncedAt.toDate() : new Date();
+      const elapsed = Math.max(0, Math.floor((Date.now() - synced.getTime()) / 1000));
+      return Math.max(0, (room.mainTimeStored ?? 240) - elapsed);
+    }
+
+    function fmtTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    async function joinRoom() {
+      const name = nameInput.value.trim();
+      const code = codeInput.value.trim().toUpperCase();
+      showError("");
+
+      if (!name) return showError("Lütfen önce oyuncu adını yaz.");
+      if (code.length < 4) return showError("Geçerli bir oda kodu gir.");
+
+      localStorage.setItem("ko_web_name", name);
+      const btn = document.getElementById("btn-join");
+      btn.disabled = true;
+
+      try {
+        const ref = doc(db, "rooms", code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showError("Bu kodla eşleşen bir oda bulunamadı.");
+          return;
+        }
+
+        const room = snap.data();
+        const players = Array.isArray(room.players) ? [...room.players] : [];
+        const existingIdx = players.findIndex((p) => p.id === playerId);
+
+        if (existingIdx >= 0) {
+          players[existingIdx].name = name;
+        } else {
+          if (players.length >= 10) return showError("Bu oda dolu (en fazla 10 kişi).");
+          if (room.status === "finished") return showError("Bu odadaki oyun zaten sona ermiş.");
+          players.push({
+            id: playerId,
+            name,
+            score: 0,
+            isHost: false,
+            joinedAt: Timestamp.now()
+          });
+        }
+
+        await updateDoc(ref, { players });
+        startListening(code);
+      } catch (err) {
+        showError("Bağlantı hatası: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function startListening(code) {
+      if (unsub) unsub();
+      unsub = onSnapshot(doc(db, "rooms", code), (snap) => {
+        if (!snap.exists()) {
+          currentRoom = null;
+          showView("view-entry");
+          showError("Oda kapatıldı.");
+          return;
+        }
+        currentRoom = snap.data();
+        renderRoom(currentRoom);
+      });
+    }
+
+    function renderRoom(room) {
+      if (room.status === "lobby") {
+        showView("view-lobby");
+        document.getElementById("lobby-code").textContent = room.id;
+        document.getElementById("lobby-mode-badge").textContent =
+          room.mode === "hostControlled" ? "Sunuculu Mod (Sesli)" : "Klavyeli Yarış";
+        document.getElementById("lobby-count").textContent = `${room.players.length} / 10`;
+        document.getElementById("lobby-players").innerHTML = room.players.map((p) => `
+          <div class="player-item">
+            <span>${esc(p.name)} ${p.id === playerId ? "<small style='opacity:.6'>(Sen)</small>" : ""}</span>
+            ${p.isHost ? `<span class="badge-host">${room.mode === "hostControlled" ? "SUNUCU" : "KURUCU"}</span>` : ""}
+          </div>
+        `).join("");
+        return;
+      }
+
+      if (room.status === "finished") {
+        showView("view-summary");
+        const list = (room.mode === "hostControlled" ? room.players.filter((p) => !p.isHost) : room.players)
+          .slice().sort((a, b) => b.score - a.score);
+        document.getElementById("summary-list").innerHTML = list.map((p, i) => `
+          <div class="player-item">
+            <span>#${i + 1} ${esc(p.name)}</span>
+            <span style="color:${p.score >= 0 ? "var(--turkuaz)" : "var(--pembe)"}">${p.score} Puan</span>
+          </div>
+        `).join("");
+        return;
+      }
+
+      showView("view-game");
+      const word = room.words?.[room.currentIndex];
+      const revealed = new Set(room.revealedIndices || []);
+
+      document.getElementById("g-qnum").textContent = `${Math.min(room.currentIndex + 1, room.words.length)}/${room.words.length}`;
+
+      const contestants = room.mode === "hostControlled"
+        ? (room.players.filter((p) => !p.isHost).length ? room.players.filter((p) => !p.isHost) : room.players)
+        : room.players;
+
+      document.getElementById("g-scores").innerHTML = contestants.map((p) => `
+        <div class="score-chip ${room.activePlayerId === p.id ? "active" : ""}">
+          ${esc(p.name)} <span>${p.score}</span>
+        </div>
+      `).join("");
+
+      if (word) {
+        const letterIndices = getLetterIndices(word.word);
+        const unrevealedCount = letterIndices.filter((i) => !revealed.has(i)).length;
+        document.getElementById("g-potential").textContent = `+${unrevealedCount * 100}`;
+        document.getElementById("g-cat").textContent = (word.category || "TDK").toUpperCase();
+        document.getElementById("g-len").textContent = `${letterIndices.length} HARF`;
+        document.getElementById("g-clue").textContent = word.clue;
+
+        const chars = getChars(word.word);
+        const rows = [[]];
+        chars.forEach((ch, idx) => {
+          if (ch === " ") {
+            if (rows[rows.length - 1].length) rows.push([]);
+          } else {
+            rows[rows.length - 1].push({ idx, ch });
+          }
+        });
+        const cleanRows = rows.filter((r) => r.length > 0);
+        const maxCols = Math.max(4, ...cleanRows.map((r) => r.length));
+        const tileW = Math.min(50, Math.max(26, Math.floor((Math.min(window.innerWidth, 480) - 48 - (maxCols - 1) * 5) / maxCols)));
+        const tileH = Math.round(tileW * 1.14);
+        const fontSize = Math.round(tileW * 0.46);
+
+        document.getElementById("g-hex-board").innerHTML = cleanRows.map((r) => `
+          <div class="hex-row">
+            ${r.map((item) => {
+              const isOpen = revealed.has(item.idx);
+              return `<div class="hex-tile ${isOpen ? "revealed" : ""}" style="width:${tileW}px;height:${tileH}px;font-size:${fontSize}px;">
+                ${isOpen ? esc(item.ch) : ""}
+              </div>`;
+            }).join("")}
+          </div>
+        `).join("");
+      }
+
+      const toast = document.getElementById("g-toast");
+      if (room.status === "revealingResult" && room.lastEventMessage) {
+        toast.textContent = room.lastEventMessage;
+        toast.className = "toast " + (room.lastEventIsPositive === true ? "pos" : room.lastEventIsPositive === false ? "neg" : "neu");
+      } else {
+        toast.className = "toast hidden";
+      }
+
+      const isHostMode = room.mode === "hostControlled";
+      const isMeAnswering = room.activePlayerId === playerId;
+      document.getElementById("ctrl-playing-host").classList.toggle("hidden", !(room.status === "playing" && isHostMode));
+      document.getElementById("ctrl-playing-kbd").classList.toggle("hidden", !(room.status === "playing" && !isHostMode));
+      document.getElementById("ctrl-answering").classList.toggle("hidden", room.status !== "answering");
+      document.getElementById("ctrl-revealing").classList.toggle("hidden", room.status !== "revealingResult");
+
+      if (room.status === "answering") {
+        const activeP = room.players.find((p) => p.id === room.activePlayerId);
+        document.getElementById("ans-speaker").textContent = `${activeP ? activeP.name : "Yarışmacı"} cevaplıyor`;
+
+        const showKbd = !isHostMode && isMeAnswering;
+        document.getElementById("ans-kbd-box").classList.toggle("hidden", !showKbd);
+        const waitMsg = document.getElementById("ans-wait-msg");
+        waitMsg.classList.toggle("hidden", showKbd);
+
+        if (!showKbd) {
+          waitMsg.textContent = isHostMode
+            ? (isMeAnswering ? "Cevabını sesli söyle, sunucu onaylayacak!" : "Sunucu cevabı değerlendiriyor...")
+            : `${activeP ? activeP.name : "Bir oyuncu"} tahminini yazıyor...`;
+        }
+
+        const key = `${room.currentIndex}_${room.status}_${room.activePlayerId}`;
+        if (lastRenderKey !== key) {
+          lastRenderKey = key;
+          document.getElementById("ans-wrong").classList.add("hidden");
+          const gi = document.getElementById("guess-input");
+          gi.value = "";
+          if (showKbd) setTimeout(() => gi.focus(), 100);
+        }
+      } else {
+        lastRenderKey = `${room.currentIndex}_${room.status}`;
+      }
+
+      updateTimers();
+    }
+
+    function updateTimers() {
+      if (!currentRoom) return;
+      const mainLeft = calcMainTime(currentRoom);
+      const mainEl = document.getElementById("g-main-timer");
+      mainEl.textContent = fmtTime(mainLeft);
+      mainEl.style.color = mainLeft <= 30 ? "var(--pembe)" : "#fff";
+
+      if (currentRoom.status === "answering" && currentRoom.answerDeadline?.toDate) {
+        const diff = Math.max(0, Math.ceil((currentRoom.answerDeadline.toDate().getTime() - Date.now()) / 1000));
+        const ansEl = document.getElementById("ans-timer");
+        const bar = document.getElementById("ans-bar");
+        ansEl.textContent = `${diff} sn`;
+        ansEl.style.color = diff <= 5 ? "var(--pembe)" : "var(--turkuaz)";
+        bar.style.width = `${(diff / 20) * 100}%`;
+        bar.classList.toggle("danger", diff <= 5);
+      }
+    }
+
+    setInterval(updateTimers, 350);
+
+    async function pressBuzz() {
+      if (!currentRoom || currentRoom.status !== "playing") return;
+      await updateDoc(doc(db, "rooms", currentRoom.id), {
+        mainTimeStored: calcMainTime(currentRoom),
+        status: "answering",
+        activePlayerId: playerId,
+        answerDeadline: Timestamp.fromDate(new Date(Date.now() + 20000)),
+        lastEventMessage: ""
+      });
+    }
+
+    async function revealLetter() {
+      if (!currentRoom || currentRoom.status !== "playing" || currentRoom.mode !== "keyboardRace") return;
+      const word = currentRoom.words?.[currentRoom.currentIndex];
+      if (!word) return;
+      const revealed = new Set(currentRoom.revealedIndices || []);
+      const unrevealed = getLetterIndices(word.word).filter((i) => !revealed.has(i));
+      if (!unrevealed.length) return;
+
+      const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+      const nextRevealed = [...(currentRoom.revealedIndices || []), pick];
+      const payload = { revealedIndices: nextRevealed };
+
+      if (unrevealed.length === 1) {
+        payload.mainTimeStored = calcMainTime(currentRoom);
+        payload.status = "revealingResult";
+        payload.lastEventMessage = "Tüm harfler açıldı (0 Puan)";
+        payload.lastEventIsPositive = null;
+      }
+      await updateDoc(doc(db, "rooms", currentRoom.id), payload);
+    }
+
+    async function submitGuess() {
+      if (!currentRoom || currentRoom.status !== "answering" || currentRoom.activePlayerId !== playerId) return;
+      const word = currentRoom.words?.[currentRoom.currentIndex];
+      const gi = document.getElementById("guess-input");
+      const guess = normTr(gi.value);
+      const target = normTr(word.word);
+
+      if (guess === target) {
+        const allIdx = getLetterIndices(word.word);
+        const revealed = new Set(currentRoom.revealedIndices || []);
+        const earned = allIdx.filter((i) => !revealed.has(i)).length * 100;
+        const players = currentRoom.players.map((p) => p.id === playerId ? { ...p, score: p.score + earned } : p);
+        const me = players.find((p) => p.id === playerId);
+
+        await updateDoc(doc(db, "rooms", currentRoom.id), {
+          players,
+          revealedIndices: allIdx,
+          answerDeadline: null,
+          status: "revealingResult",
+          lastEventMessage: `${me ? me.name : "Doğru!"} +${earned} Puan!`,
+          lastEventIsPositive: true
+        });
+      } else {
+        gi.value = "";
+        document.getElementById("ans-wrong").classList.remove("hidden");
+      }
+    }
+
+    async function passGuess() {
+      if (!currentRoom || currentRoom.status !== "answering" || currentRoom.activePlayerId !== playerId) return;
+      const word = currentRoom.words?.[currentRoom.currentIndex];
+      const allIdx = getLetterIndices(word.word);
+      const penalty = allIdx.length * 100;
+      const players = currentRoom.players.map((p) => p.id === playerId ? { ...p, score: p.score - penalty } : p);
+      const me = players.find((p) => p.id === playerId);
+
+      await updateDoc(doc(db, "rooms", currentRoom.id), {
+        players,
+        revealedIndices: allIdx,
+        answerDeadline: null,
+        status: "revealingResult",
+        lastEventMessage: `${me ? me.name : "Yarışmacı"} bilemedi (-${penalty} Puan)`,
+        lastEventIsPositive: false
+      });
+    }
+
+    async function leaveRoom() {
+      const leaving = currentRoom;
+      if (unsub) unsub();
+      unsub = null;
+      currentRoom = null;
+      showView("view-entry");
+      if (!leaving) return;
+      try {
+        const remaining = (leaving.players || []).filter((p) => p.id !== playerId);
+        await updateDoc(doc(db, "rooms", leaving.id), { players: remaining });
+      } catch (_) {}
+    }
+
+    document.getElementById("btn-join").addEventListener("click", joinRoom);
+    document.getElementById("btn-buzz-host").addEventListener("click", pressBuzz);
+    document.getElementById("btn-buzz-kbd").addEventListener("click", pressBuzz);
+    document.getElementById("btn-letter").addEventListener("click", revealLetter);
+    document.getElementById("btn-submit-guess").addEventListener("click", submitGuess);
+    document.getElementById("btn-pass").addEventListener("click", passGuess);
+    document.getElementById("btn-leave-lobby").addEventListener("click", leaveRoom);
+    document.getElementById("btn-leave-game").addEventListener("click", leaveRoom);
+    document.getElementById("btn-leave-summary").addEventListener("click", leaveRoom);
+    document.getElementById("room-code").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") joinRoom();
+    });
+    document.getElementById("guess-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitGuess();
+    });
+  </script>
+</body>
+</html>
