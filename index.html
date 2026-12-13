@@ -25,13 +25,13 @@
       justify-content: center;
       padding: 16px;
     }
-    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
     .hidden { display: none !important; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 16px;
+      padding: 15px;
       backdrop-filter: blur(12px);
     }
     .center { text-align: center; }
@@ -46,28 +46,30 @@
     .sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
     .label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--turkuaz); margin-bottom: 8px; display: block; }
     input {
-      width: 100%; padding: 14px; border-radius: 14px;
+      width: 100%; padding: 13px; border-radius: 14px;
       border: 1.5px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.1); color: #fff;
       font-size: 16px; font-weight: 700; outline: none;
     }
     input:focus { border-color: var(--turkuaz); }
     .btn {
-      width: 100%; padding: 15px; border: none; border-radius: 16px;
-      color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s;
+      width: 100%; padding: 14px; border: none; border-radius: 15px;
+      color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(90deg, var(--turkuaz), var(--mor)); }
     .btn-pink { background: linear-gradient(90deg, var(--mor), var(--pembe)); }
+    .btn-turkuaz { background: var(--turkuaz); color: #052024; }
     .btn-ghost { background: rgba(255,255,255,0.1); border: 1px solid var(--border); font-size: 14px; padding: 12px; }
-    .btn-danger { background: rgba(240,82,166,0.28); border: 1px solid rgba(240,82,166,0.55); }
-    .row { display: flex; gap: 10px; align-items: center; }
+    .btn-danger { background: rgba(240,82,166,0.32); border: 1px solid rgba(240,82,166,0.55); }
+    .btn-sm { width: auto; padding: 9px 13px; font-size: 13px; border-radius: 11px; }
+    .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
     .error-box {
       background: rgba(251, 146, 60, 0.16); border: 1px solid rgba(251, 146, 60, 0.5);
-      color: #fdba74; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 600;
+      color: #fdba74; border-radius: 14px; padding: 11px; font-size: 13px; font-weight: 600;
     }
     .pill {
       padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 800;
@@ -88,28 +90,33 @@
       background: rgba(250,204,21,0.2); color: var(--sari);
     }
     .score-strip {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
-      scrollbar-width: none;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none; flex: 1;
     }
     .score-strip::-webkit-scrollbar { display: none; }
     .score-chip {
       flex-shrink: 0; display: flex; gap: 6px; padding: 7px 12px; border-radius: 999px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-      font-size: 13px; font-weight: 700;
+      background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.15);
+      font-size: 13px; font-weight: 700; cursor: pointer; color: #fff;
     }
-    .score-chip.active { background: rgba(143,77,245,0.4); border-color: var(--pembe); }
+    .score-chip.active { background: rgba(143,77,245,0.42); border-color: var(--pembe); }
     .score-chip span { color: var(--turkuaz); font-weight: 900; }
+    .score-editor {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 14px;
+      background: rgba(20,199,194,0.12); border: 1px solid rgba(20,199,194,0.4);
+    }
     .clue-text {
       font-size: 19px; font-weight: 700; text-align: center; line-height: 1.4;
-      min-height: 54px; display: flex; align-items: center; justify-content: center; margin-top: 8px;
+      min-height: 50px; display: flex; align-items: center; justify-content: center; margin-top: 8px;
     }
-    .hex-board { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 14px 0; }
+    .hex-board { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 10px 0; }
     .hex-row { display: flex; gap: 5px; justify-content: center; }
     .hex-tile {
       clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
       background: rgba(255,255,255,0.13);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #fff; transition: transform 0.25s, background 0.25s;
+      font-weight: 900; color: #fff; transition: transform 0.2s, background 0.2s;
     }
     .hex-tile.revealed {
       background: linear-gradient(180deg, var(--turkuaz), #0a8fad);
@@ -122,8 +129,8 @@
     .toast.pos { background: rgba(20,199,194,0.2); color: var(--turkuaz); }
     .toast.neg { background: rgba(240,82,166,0.2); color: var(--pembe); }
     .toast.neu { background: rgba(250,204,21,0.2); color: var(--sari); }
-    .bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 8px 0 12px; }
-    .bar-fill { height: 100%; background: var(--turkuaz); transition: width 0.3s linear; }
+    .bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 8px 0 10px; }
+    .bar-fill { height: 100%; background: var(--turkuaz); transition: width 0.2s linear; }
     .bar-fill.danger { background: var(--pembe); }
     .app-link {
       display: block; text-align: center; font-size: 13px; color: var(--turkuaz);
@@ -161,7 +168,7 @@
     <!-- 2. LOBİ EKRANI -->
     <section id="view-lobby" class="app hidden">
       <div class="row between">
-        <button id="btn-leave-lobby" class="btn btn-ghost" style="width:auto;">Çık</button>
+        <button id="btn-leave-lobby" class="btn btn-ghost btn-sm">Çık</button>
         <span id="lobby-mode-badge" class="pill"></span>
       </div>
 
@@ -183,7 +190,7 @@
     <!-- 3. CANLI OYUN SAHNESİ -->
     <section id="view-game" class="app hidden">
       <div class="row between">
-        <button id="btn-leave-game" class="btn btn-ghost" style="width:auto; padding:8px 14px;">Çık</button>
+        <button id="btn-leave-game" class="btn btn-ghost btn-sm">Çık</button>
         <div class="row" style="gap:6px;">
           <span id="g-qnum" class="pill">1/16</span>
           <span id="g-main-timer" class="pill">04:00</span>
@@ -191,7 +198,21 @@
         </div>
       </div>
 
-      <div id="g-scores" class="score-strip"></div>
+      <!-- Skor Şeridi + Puan Ekle Aç/Kapa -->
+      <div class="row">
+        <div id="g-scores" class="score-strip"></div>
+        <button id="btn-toggle-score" class="btn btn-sm" style="background:rgba(20,199,194,0.22); color:var(--turkuaz);">+ Puan</button>
+      </div>
+
+      <!-- Anlık Puan Ekleme Çubuğu -->
+      <div id="score-editor-bar" class="score-editor hidden">
+        <strong id="score-target-name" style="font-size:13px;">Oyuncu</strong>
+        <div class="row" style="gap:6px;">
+          <button id="btn-score-minus" class="btn btn-danger btn-sm">-100</button>
+          <button id="btn-score-plus" class="btn btn-primary btn-sm">+100</button>
+          <button id="btn-score-correct" class="btn btn-turkuaz btn-sm">+Puan ✓</button>
+        </div>
+      </div>
 
       <div class="card">
         <div class="row between">
@@ -205,19 +226,17 @@
 
       <div id="g-toast" class="toast hidden"></div>
 
-      <!-- Kontroller: Playing (Sunuculu Mod) -->
-      <div id="ctrl-playing-host" class="hidden">
-        <button id="btn-buzz-host" class="btn btn-pink">Söz İste &amp; Cevapla (20 sn)</button>
-      </div>
-
-      <!-- Kontroller: Playing (Klavyeli Mod) -->
-      <div id="ctrl-playing-kbd" class="app hidden" style="gap:10px;">
-        <button id="btn-buzz-kbd" class="btn btn-pink">Süreyi Durdur &amp; Cevapla (20 sn)</button>
+      <!-- Kontroller: Playing (Tüm modlarda Cevap Ver + Harf Al + Hızlı Puan) -->
+      <div id="ctrl-playing" class="app hidden" style="gap:10px;">
+        <div class="row">
+          <button id="btn-buzz" class="btn btn-pink">Cevap Ver (20 sn)</button>
+          <button id="btn-quick-correct" class="btn btn-turkuaz" style="width:auto; white-space:nowrap; padding:14px 16px;">+400 ✓</button>
+        </div>
         <button id="btn-letter" class="btn btn-ghost">Harf Al (-100 Puan)</button>
       </div>
 
-      <!-- Kontroller: Answering -->
-      <div id="ctrl-answering" class="card hidden" style="background:rgba(0,0,0,0.4);">
+      <!-- Kontroller: Answering (Klavyeli Cevap + Anlık Puan Ekleme) -->
+      <div id="ctrl-answering" class="card hidden" style="background:rgba(0,0,0,0.44);">
         <div class="row between">
           <strong id="ans-speaker">Cevaplanıyor</strong>
           <strong id="ans-timer" style="color:var(--turkuaz); font-size:18px;">20 sn</strong>
@@ -233,6 +252,13 @@
             <button id="btn-pass" class="btn btn-danger">Pas Geç</button>
             <button id="btn-submit-guess" class="btn btn-primary">Gönder</button>
           </div>
+        </div>
+
+        <!-- Cevap ekranının içinde direkt puan ekleme -->
+        <div class="row" style="margin-top:10px;">
+          <button id="btn-ans-minus" class="btn btn-danger btn-sm">-100</button>
+          <button id="btn-ans-plus" class="btn btn-primary btn-sm">+100</button>
+          <button id="btn-ans-correct" class="btn btn-turkuaz" style="padding:9px 12px; font-size:13px;">Doğru (+Puan)</button>
         </div>
       </div>
 
@@ -288,6 +314,8 @@
     }
 
     let currentRoom = null;
+    let selectedPlayerId = playerId;
+    let scoreEditorOpen = false;
     let unsub = null;
     let lastRenderKey = "";
 
@@ -314,10 +342,29 @@
       return Math.max(0, (room.mainTimeStored ?? 240) - elapsed);
     }
 
+    function getPotentialPoints(room) {
+      const word = room?.words?.[room.currentIndex];
+      if (!word) return 0;
+      const revealed = new Set(room.revealedIndices || []);
+      return getLetterIndices(word.word).filter((i) => !revealed.has(i)).length * 100;
+    }
+
     function fmtTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
       const s = String(sec % 60).padStart(2, "0");
       return `${m}:${s}`;
+    }
+
+    // Optimistic (0 ms) güncelleme + sadece değişen alanları yazma
+    async function patchRoom(localChanges, firestorePayload) {
+      if (!currentRoom) return;
+      currentRoom = { ...currentRoom, ...localChanges };
+      renderRoom(currentRoom);
+      try {
+        await updateDoc(doc(db, "rooms", currentRoom.id), firestorePayload);
+      } catch (err) {
+        console.error(err);
+      }
     }
 
     async function joinRoom() {
@@ -358,6 +405,7 @@
           });
         }
 
+        selectedPlayerId = playerId;
         await updateDoc(ref, { players });
         startListening(code);
       } catch (err) {
@@ -399,8 +447,7 @@
 
       if (room.status === "finished") {
         showView("view-summary");
-        const list = (room.mode === "hostControlled" ? room.players.filter((p) => !p.isHost) : room.players)
-          .slice().sort((a, b) => b.score - a.score);
+        const list = [...room.players].sort((a, b) => b.score - a.score);
         document.getElementById("summary-list").innerHTML = list.map((p, i) => `
           <div class="player-item">
             <span>#${i + 1} ${esc(p.name)}</span>
@@ -413,23 +460,42 @@
       showView("view-game");
       const word = room.words?.[room.currentIndex];
       const revealed = new Set(room.revealedIndices || []);
+      const potential = getPotentialPoints(room);
+
+      if (!room.players.some((p) => p.id === selectedPlayerId)) {
+        selectedPlayerId = room.activePlayerId || playerId;
+      }
 
       document.getElementById("g-qnum").textContent = `${Math.min(room.currentIndex + 1, room.words.length)}/${room.words.length}`;
+      document.getElementById("g-potential").textContent = `+${potential}`;
+      document.getElementById("btn-quick-correct").textContent = `+${potential} ✓`;
+      document.getElementById("btn-score-correct").textContent = `+${potential} ✓`;
+      document.getElementById("btn-ans-correct").textContent = `Doğru (+${potential})`;
 
-      const contestants = room.mode === "hostControlled"
-        ? (room.players.filter((p) => !p.isHost).length ? room.players.filter((p) => !p.isHost) : room.players)
-        : room.players;
-
-      document.getElementById("g-scores").innerHTML = contestants.map((p) => `
-        <div class="score-chip ${room.activePlayerId === p.id ? "active" : ""}">
+      // Skor Şeridi (Tıklayarak oyuncu seçilebilir)
+      const scoresEl = document.getElementById("g-scores");
+      scoresEl.innerHTML = room.players.map((p) => `
+        <button class="score-chip ${p.id === selectedPlayerId ? "active" : ""}" data-pid="${esc(p.id)}">
           ${esc(p.name)} <span>${p.score}</span>
-        </div>
+        </button>
       `).join("");
+      scoresEl.querySelectorAll(".score-chip").forEach((chip) => {
+        chip.onclick = () => {
+          selectedPlayerId = chip.dataset.pid;
+          renderRoom(currentRoom);
+        };
+      });
+
+      // Puan Ekleme Çubuğu
+      const editorBar = document.getElementById("score-editor-bar");
+      editorBar.classList.toggle("hidden", !scoreEditorOpen);
+      const targetPlayer = room.players.find((p) => p.id === selectedPlayerId) || room.players[0];
+      if (targetPlayer) {
+        document.getElementById("score-target-name").textContent = targetPlayer.name;
+      }
 
       if (word) {
         const letterIndices = getLetterIndices(word.word);
-        const unrevealedCount = letterIndices.filter((i) => !revealed.has(i)).length;
-        document.getElementById("g-potential").textContent = `+${unrevealedCount * 100}`;
         document.getElementById("g-cat").textContent = (word.category || "TDK").toUpperCase();
         document.getElementById("g-len").textContent = `${letterIndices.length} HARF`;
         document.getElementById("g-clue").textContent = word.clue;
@@ -469,10 +535,8 @@
         toast.className = "toast hidden";
       }
 
-      const isHostMode = room.mode === "hostControlled";
       const isMeAnswering = room.activePlayerId === playerId;
-      document.getElementById("ctrl-playing-host").classList.toggle("hidden", !(room.status === "playing" && isHostMode));
-      document.getElementById("ctrl-playing-kbd").classList.toggle("hidden", !(room.status === "playing" && !isHostMode));
+      document.getElementById("ctrl-playing").classList.toggle("hidden", room.status !== "playing");
       document.getElementById("ctrl-answering").classList.toggle("hidden", room.status !== "answering");
       document.getElementById("ctrl-revealing").classList.toggle("hidden", room.status !== "revealingResult");
 
@@ -480,15 +544,12 @@
         const activeP = room.players.find((p) => p.id === room.activePlayerId);
         document.getElementById("ans-speaker").textContent = `${activeP ? activeP.name : "Yarışmacı"} cevaplıyor`;
 
-        const showKbd = !isHostMode && isMeAnswering;
-        document.getElementById("ans-kbd-box").classList.toggle("hidden", !showKbd);
+        // Basan kişi hangi mod olursa olsun klavyeyle direkt cevap yazabilir
+        document.getElementById("ans-kbd-box").classList.toggle("hidden", !isMeAnswering);
         const waitMsg = document.getElementById("ans-wait-msg");
-        waitMsg.classList.toggle("hidden", showKbd);
-
-        if (!showKbd) {
-          waitMsg.textContent = isHostMode
-            ? (isMeAnswering ? "Cevabını sesli söyle, sunucu onaylayacak!" : "Sunucu cevabı değerlendiriyor...")
-            : `${activeP ? activeP.name : "Bir oyuncu"} tahminini yazıyor...`;
+        waitMsg.classList.toggle("hidden", isMeAnswering);
+        if (!isMeAnswering) {
+          waitMsg.textContent = `${activeP ? activeP.name : "Bir oyuncu"} cevap veriyor...`;
         }
 
         const key = `${room.currentIndex}_${room.status}_${room.activePlayerId}`;
@@ -497,7 +558,7 @@
           document.getElementById("ans-wrong").classList.add("hidden");
           const gi = document.getElementById("guess-input");
           gi.value = "";
-          if (showKbd) setTimeout(() => gi.focus(), 100);
+          if (isMeAnswering) setTimeout(() => gi.focus(), 60);
         }
       } else {
         lastRenderKey = `${room.currentIndex}_${room.status}`;
@@ -524,21 +585,26 @@
       }
     }
 
-    setInterval(updateTimers, 350);
+    setInterval(updateTimers, 200);
 
     async function pressBuzz() {
       if (!currentRoom || currentRoom.status !== "playing") return;
-      await updateDoc(doc(db, "rooms", currentRoom.id), {
-        mainTimeStored: calcMainTime(currentRoom),
+      const remaining = calcMainTime(currentRoom);
+      const deadline = Timestamp.fromDate(new Date(Date.now() + 20000));
+      selectedPlayerId = playerId;
+
+      const payload = {
+        mainTimeStored: remaining,
         status: "answering",
         activePlayerId: playerId,
-        answerDeadline: Timestamp.fromDate(new Date(Date.now() + 20000)),
+        answerDeadline: deadline,
         lastEventMessage: ""
-      });
+      };
+      await patchRoom(payload, payload);
     }
 
     async function revealLetter() {
-      if (!currentRoom || currentRoom.status !== "playing" || currentRoom.mode !== "keyboardRace") return;
+      if (!currentRoom || currentRoom.status !== "playing") return;
       const word = currentRoom.words?.[currentRoom.currentIndex];
       if (!word) return;
       const revealed = new Set(currentRoom.revealedIndices || []);
@@ -555,7 +621,36 @@
         payload.lastEventMessage = "Tüm harfler açıldı (0 Puan)";
         payload.lastEventIsPositive = null;
       }
-      await updateDoc(doc(db, "rooms", currentRoom.id), payload);
+      await patchRoom(payload, payload);
+    }
+
+    async function adjustScore(targetId, delta) {
+      if (!currentRoom) return;
+      const id = targetId || selectedPlayerId || playerId;
+      const players = currentRoom.players.map((p) => p.id === id ? { ...p, score: p.score + delta } : p);
+      await patchRoom({ players }, { players });
+    }
+
+    async function awardCorrect(targetId) {
+      if (!currentRoom || (currentRoom.status !== "playing" && currentRoom.status !== "answering")) return;
+      const word = currentRoom.words?.[currentRoom.currentIndex];
+      if (!word) return;
+      const winnerId = targetId || currentRoom.activePlayerId || selectedPlayerId || playerId;
+      const allIdx = getLetterIndices(word.word);
+      const earned = getPotentialPoints(currentRoom);
+      const players = currentRoom.players.map((p) => p.id === winnerId ? { ...p, score: p.score + earned } : p);
+      const winner = players.find((p) => p.id === winnerId);
+
+      const payload = {
+        players,
+        mainTimeStored: calcMainTime(currentRoom),
+        revealedIndices: allIdx,
+        answerDeadline: null,
+        status: "revealingResult",
+        lastEventMessage: `${winner ? winner.name : "Doğru!"} +${earned} Puan!`,
+        lastEventIsPositive: true
+      };
+      await patchRoom(payload, payload);
     }
 
     async function submitGuess() {
@@ -566,20 +661,8 @@
       const target = normTr(word.word);
 
       if (guess === target) {
-        const allIdx = getLetterIndices(word.word);
-        const revealed = new Set(currentRoom.revealedIndices || []);
-        const earned = allIdx.filter((i) => !revealed.has(i)).length * 100;
-        const players = currentRoom.players.map((p) => p.id === playerId ? { ...p, score: p.score + earned } : p);
-        const me = players.find((p) => p.id === playerId);
-
-        await updateDoc(doc(db, "rooms", currentRoom.id), {
-          players,
-          revealedIndices: allIdx,
-          answerDeadline: null,
-          status: "revealingResult",
-          lastEventMessage: `${me ? me.name : "Doğru!"} +${earned} Puan!`,
-          lastEventIsPositive: true
-        });
+        gi.value = "";
+        await awardCorrect(playerId);
       } else {
         gi.value = "";
         document.getElementById("ans-wrong").classList.remove("hidden");
@@ -594,14 +677,15 @@
       const players = currentRoom.players.map((p) => p.id === playerId ? { ...p, score: p.score - penalty } : p);
       const me = players.find((p) => p.id === playerId);
 
-      await updateDoc(doc(db, "rooms", currentRoom.id), {
+      const payload = {
         players,
         revealedIndices: allIdx,
         answerDeadline: null,
         status: "revealingResult",
         lastEventMessage: `${me ? me.name : "Yarışmacı"} bilemedi (-${penalty} Puan)`,
         lastEventIsPositive: false
-      });
+      };
+      await patchRoom(payload, payload);
     }
 
     async function leaveRoom() {
@@ -618,11 +702,24 @@
     }
 
     document.getElementById("btn-join").addEventListener("click", joinRoom);
-    document.getElementById("btn-buzz-host").addEventListener("click", pressBuzz);
-    document.getElementById("btn-buzz-kbd").addEventListener("click", pressBuzz);
+    document.getElementById("btn-buzz").addEventListener("click", pressBuzz);
+    document.getElementById("btn-quick-correct").addEventListener("click", () => awardCorrect(selectedPlayerId));
     document.getElementById("btn-letter").addEventListener("click", revealLetter);
     document.getElementById("btn-submit-guess").addEventListener("click", submitGuess);
     document.getElementById("btn-pass").addEventListener("click", passGuess);
+
+    document.getElementById("btn-toggle-score").addEventListener("click", () => {
+      scoreEditorOpen = !scoreEditorOpen;
+      if (currentRoom) renderRoom(currentRoom);
+    });
+    document.getElementById("btn-score-minus").addEventListener("click", () => adjustScore(selectedPlayerId, -100));
+    document.getElementById("btn-score-plus").addEventListener("click", () => adjustScore(selectedPlayerId, 100));
+    document.getElementById("btn-score-correct").addEventListener("click", () => awardCorrect(selectedPlayerId));
+
+    document.getElementById("btn-ans-minus").addEventListener("click", () => adjustScore(currentRoom?.activePlayerId || selectedPlayerId, -100));
+    document.getElementById("btn-ans-plus").addEventListener("click", () => adjustScore(currentRoom?.activePlayerId || selectedPlayerId, 100));
+    document.getElementById("btn-ans-correct").addEventListener("click", () => awardCorrect(currentRoom?.activePlayerId || selectedPlayerId));
+
     document.getElementById("btn-leave-lobby").addEventListener("click", leaveRoom);
     document.getElementById("btn-leave-game").addEventListener("click", leaveRoom);
     document.getElementById("btn-leave-summary").addEventListener("click", leaveRoom);
