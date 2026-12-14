@@ -3,183 +3,329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kelime Oyunu — Online Oda</title>
+  <title>Kelime Oyunu — Canlı Oda</title>
   <style>
     :root {
-      --bg1: #0a1424;
-      --bg2: #0d2638;
-      --bg3: #171230;
-      --turkuaz: #14c7c2;
-      --mor: #8f4df5;
-      --pembe: #f052a6;
-      --sari: #facc15;
-      --card: rgba(255, 255, 255, 0.07);
-      --border: rgba(255, 255, 255, 0.14);
+      --bg1: #070d1c;
+      --bg2: #0c1f33;
+      --bg3: #1b0f36;
+      --turkuaz: #12dbd4;
+      --mor: #944df7;
+      --pembe: #f24ca8;
+      --altin: #facc15;
+      --card: rgba(255, 255, 255, 0.075);
+      --border: rgba(255, 255, 255, 0.15);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       min-height: 100dvh;
       color: #fff;
-      background: linear-gradient(145deg, var(--bg1), var(--bg2), var(--bg3));
+      background:
+        radial-gradient(circle at 12% 10%, rgba(18, 219, 212, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(242, 76, 168, 0.20), transparent 45%),
+        radial-gradient(circle at 80% 18%, rgba(148, 77, 247, 0.18), transparent 40%),
+        linear-gradient(150deg, var(--bg1), var(--bg2), var(--bg3));
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 18px 16px;
+      position: relative;
+      overflow-x: hidden;
     }
-    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98' fill='none' stroke='%23ffffff' stroke-width='1.2'/%3E%3C/svg%3E");
+      background-size: 56px 98px;
+    }
+    .app { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
     .hidden { display: none !important; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 15px;
-      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 18px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
     }
     .center { text-align: center; }
-    .logo-hex {
-      width: 68px; height: 78px; margin: 8px auto 10px;
-      background: linear-gradient(135deg, var(--turkuaz), var(--mor));
+    .logo-wrap {
+      position: relative;
+      width: 96px;
+      height: 108px;
+      margin: 10px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--turkuaz), var(--pembe), var(--mor));
       clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 34px; font-weight: 900;
+      opacity: 0.45;
+      animation: pulse 2.6s ease-in-out infinite;
     }
-    h1 { font-size: 26px; font-weight: 900; letter-spacing: 2px; }
-    .sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
-    .label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--turkuaz); margin-bottom: 8px; display: block; }
+    .logo-hex {
+      width: 80px;
+      height: 90px;
+      background: linear-gradient(135deg, var(--turkuaz), var(--mor), var(--pembe));
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 900;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 12px 28px rgba(18, 219, 212, 0.4);
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.35; }
+      50% { transform: scale(1.06); opacity: 0.7; }
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(180deg, #ffffff, #b6f8f5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 13px; color: rgba(255, 255, 255, 0.72); margin-top: 5px; line-height: 1.4; }
+    .invite-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px auto 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(18, 219, 212, 0.14);
+      border: 1px solid rgba(18, 219, 212, 0.4);
+      color: var(--turkuaz);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--turkuaz);
+      box-shadow: 0 0 10px var(--turkuaz);
+    }
+    .label { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: var(--turkuaz); margin-bottom: 8px; display: block; }
     input {
-      width: 100%; padding: 13px; border-radius: 14px;
-      border: 1.5px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.1); color: #fff;
-      font-size: 16px; font-weight: 700; outline: none;
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
     }
-    input:focus { border-color: var(--turkuaz); }
+    input:focus { border-color: var(--turkuaz); background: rgba(255, 255, 255, 0.13); }
     .btn {
-      width: 100%; padding: 14px; border: none; border-radius: 15px;
-      color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-      transition: transform 0.08s, opacity 0.15s;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s, box-shadow 0.2s;
     }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(90deg, var(--turkuaz), var(--mor)); }
-    .btn-pink { background: linear-gradient(90deg, var(--mor), var(--pembe)); }
+    .btn-primary { background: linear-gradient(95deg, var(--turkuaz), var(--mor)); box-shadow: 0 8px 22px rgba(18, 219, 212, 0.28); }
+    .btn-pink { background: linear-gradient(95deg, var(--mor), var(--pembe)); box-shadow: 0 8px 22px rgba(242, 76, 168, 0.28); }
     .btn-turkuaz { background: var(--turkuaz); color: #052024; }
-    .btn-ghost { background: rgba(255,255,255,0.1); border: 1px solid var(--border); font-size: 14px; padding: 12px; }
-    .btn-danger { background: rgba(240,82,166,0.32); border: 1px solid rgba(240,82,166,0.55); }
-    .btn-sm { width: auto; padding: 9px 13px; font-size: 13px; border-radius: 11px; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border); font-size: 14px; padding: 12px; }
+    .btn-danger { background: rgba(242, 76, 168, 0.3); border: 1px solid rgba(242, 76, 168, 0.55); }
+    .btn-sm { width: auto; padding: 9px 14px; font-size: 13px; border-radius: 12px; }
     .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
     .error-box {
-      background: rgba(251, 146, 60, 0.16); border: 1px solid rgba(251, 146, 60, 0.5);
-      color: #fdba74; border-radius: 14px; padding: 11px; font-size: 13px; font-weight: 600;
+      background: rgba(251, 146, 60, 0.16);
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      color: #fdba74;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
     }
     .pill {
-      padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 800;
-      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       font-variant-numeric: tabular-nums;
     }
-    .room-code-big {
-      font-size: 36px; font-weight: 900; letter-spacing: 5px;
-      color: var(--turkuaz); font-family: ui-monospace, monospace; margin: 6px 0;
-    }
     .player-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 14px; background: rgba(255,255,255,0.06);
-      border-radius: 14px; margin-bottom: 8px; font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--turkuaz), var(--mor));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      margin-right: 10px;
+      font-size: 14px;
     }
     .badge-host {
-      font-size: 10px; font-weight: 900; padding: 4px 9px; border-radius: 999px;
-      background: rgba(250,204,21,0.2); color: var(--sari);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.2);
+      color: var(--altin);
     }
     .score-strip {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
-      scrollbar-width: none; flex: 1;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      flex: 1;
     }
     .score-strip::-webkit-scrollbar { display: none; }
     .score-chip {
-      flex-shrink: 0; display: flex; gap: 6px; padding: 7px 12px; border-radius: 999px;
-      background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.15);
-      font-size: 13px; font-weight: 700; cursor: pointer; color: #fff;
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
     }
-    .score-chip.active { background: rgba(143,77,245,0.42); border-color: var(--pembe); }
+    .score-chip.active { background: rgba(148, 77, 247, 0.42); border-color: var(--pembe); }
     .score-chip span { color: var(--turkuaz); font-weight: 900; }
     .score-editor {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 12px; border-radius: 14px;
-      background: rgba(20,199,194,0.12); border: 1px solid rgba(20,199,194,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: rgba(18, 219, 212, 0.12);
+      border: 1px solid rgba(18, 219, 212, 0.4);
     }
     .clue-text {
-      font-size: 19px; font-weight: 700; text-align: center; line-height: 1.4;
-      min-height: 50px; display: flex; align-items: center; justify-content: center; margin-top: 8px;
+      font-size: 19px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.45;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
     }
     .hex-board { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 10px 0; }
     .hex-row { display: flex; gap: 5px; justify-content: center; }
     .hex-tile {
       clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      background: rgba(255,255,255,0.13);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #fff; transition: transform 0.2s, background 0.2s;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      transition: transform 0.2s, background 0.2s;
     }
     .hex-tile.revealed {
       background: linear-gradient(180deg, var(--turkuaz), #0a8fad);
-      transform: scale(1.04);
+      transform: scale(1.05);
     }
     .toast {
-      text-align: center; font-size: 17px; font-weight: 900; padding: 10px 16px;
-      border-radius: 999px; margin: 4px auto; width: fit-content;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 10px 18px;
+      border-radius: 999px;
+      margin: 4px auto;
+      width: fit-content;
     }
-    .toast.pos { background: rgba(20,199,194,0.2); color: var(--turkuaz); }
-    .toast.neg { background: rgba(240,82,166,0.2); color: var(--pembe); }
-    .toast.neu { background: rgba(250,204,21,0.2); color: var(--sari); }
-    .bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 8px 0 10px; }
+    .toast.pos { background: rgba(18, 219, 212, 0.2); color: var(--turkuaz); }
+    .toast.neg { background: rgba(242, 76, 168, 0.2); color: var(--pembe); }
+    .toast.neu { background: rgba(250, 204, 21, 0.2); color: var(--altin); }
+    .bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 8px 0 10px; }
     .bar-fill { height: 100%; background: var(--turkuaz); transition: width 0.2s linear; }
     .bar-fill.danger { background: var(--pembe); }
-    .app-link {
-      display: block; text-align: center; font-size: 13px; color: var(--turkuaz);
-      text-decoration: none; font-weight: 700; margin-top: 10px;
-    }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- 1. GİRİŞ EKRANI -->
     <section id="view-entry" class="app">
       <div class="center">
-        <div class="logo-hex">K</div>
+        <div class="logo-wrap">
+          <div class="logo-ring"></div>
+          <div class="logo-hex">K</div>
+        </div>
         <h1>KELİME OYUNU</h1>
-        <p class="sub">Her cihazdan canlı katılım • 10 kişiye kadar</p>
+        <p class="sub">Canlı çok oyunculu yarışma</p>
+        <div id="invite-badge" class="invite-pill hidden">
+          <span class="dot"></span>
+          <span>Özel Oda Davetin Hazır</span>
+        </div>
       </div>
 
       <div id="entry-error" class="error-box hidden"></div>
 
       <div class="card">
         <label class="label" for="player-name">OYUNCU ADIN</label>
-        <input id="player-name" type="text" placeholder="Örn: Zeynep" autocomplete="off" />
-      </div>
+        <input id="player-name" type="text" placeholder="Adını yaz..." autocomplete="off" />
 
-      <div class="card">
-        <label class="label" for="room-code" style="color: var(--pembe);">ODA KODU</label>
-        <div class="row">
-          <input id="room-code" type="text" placeholder="Örn: KLM482" style="text-transform:uppercase; font-family:ui-monospace,monospace;" autocomplete="off" />
-          <button id="btn-join" class="btn btn-pink" style="width:auto; padding:14px 24px;">Katıl</button>
+        <div id="manual-code-wrap" style="margin-top: 14px;">
+          <label class="label" for="room-code" style="color: var(--pembe);">ODA KODU</label>
+          <input id="room-code" type="text" placeholder="Oda kodunu gir" style="text-transform:uppercase; font-family:ui-monospace,monospace;" autocomplete="off" />
         </div>
-        <a id="open-ios-app-link" class="app-link hidden" href="#">iOS Uygulamasında Aç</a>
+
+        <button id="btn-join" class="btn btn-primary" style="margin-top: 16px;">Odaya Katıl</button>
       </div>
     </section>
 
-    <!-- 2. LOBİ EKRANI -->
     <section id="view-lobby" class="app hidden">
       <div class="row between">
         <button id="btn-leave-lobby" class="btn btn-ghost btn-sm">Çık</button>
-        <span id="lobby-mode-badge" class="pill"></span>
+        <span class="pill" style="color:var(--turkuaz);">CANLI LOBİ</span>
       </div>
 
       <div class="card center">
-        <span class="label" style="color:rgba(255,255,255,0.6);">ODA KODU</span>
-        <div id="lobby-code" class="room-code-big"></div>
-        <p class="sub">Oda kurucusu oyunu başlattığında sahne otomatik açılacak.</p>
+        <div class="invite-pill" style="margin: 0 auto 10px;">
+          <span class="dot"></span>
+          <span>Odaya Bağlandın</span>
+        </div>
+        <h2 style="font-size:20px; font-weight:900;">Yarışma Başlamak Üzere</h2>
+        <p class="sub">Oda kurucusu oyunu başlattığında yarışma ekranı otomatik açılacak.</p>
       </div>
 
       <div class="card">
-        <div class="row between" style="margin-bottom:10px;">
+        <div class="row between" style="margin-bottom:12px;">
           <span class="label" style="margin:0;">ODADAKİ OYUNCULAR</span>
           <span id="lobby-count" class="pill" style="color:var(--turkuaz);"></span>
         </div>
@@ -187,7 +333,6 @@
       </div>
     </section>
 
-    <!-- 3. CANLI OYUN SAHNESİ -->
     <section id="view-game" class="app hidden">
       <div class="row between">
         <button id="btn-leave-game" class="btn btn-ghost btn-sm">Çık</button>
@@ -198,13 +343,11 @@
         </div>
       </div>
 
-      <!-- Skor Şeridi + Puan Ekle Aç/Kapa -->
       <div class="row">
         <div id="g-scores" class="score-strip"></div>
-        <button id="btn-toggle-score" class="btn btn-sm" style="background:rgba(20,199,194,0.22); color:var(--turkuaz);">+ Puan</button>
+        <button id="btn-toggle-score" class="btn btn-sm" style="background:rgba(18,219,212,0.2); color:var(--turkuaz);">+ Puan</button>
       </div>
 
-      <!-- Anlık Puan Ekleme Çubuğu -->
       <div id="score-editor-bar" class="score-editor hidden">
         <strong id="score-target-name" style="font-size:13px;">Oyuncu</strong>
         <div class="row" style="gap:6px;">
@@ -216,7 +359,7 @@
 
       <div class="card">
         <div class="row between">
-          <span id="g-cat" class="pill" style="background:rgba(143,77,245,0.35); font-size:11px;"></span>
+          <span id="g-cat" class="pill" style="background:rgba(148,77,247,0.35); font-size:11px;"></span>
           <span id="g-len" class="sub" style="margin:0; font-weight:800;"></span>
         </div>
         <div id="g-clue" class="clue-text"></div>
@@ -226,17 +369,15 @@
 
       <div id="g-toast" class="toast hidden"></div>
 
-      <!-- Kontroller: Playing (Tüm modlarda Cevap Ver + Harf Al + Hızlı Puan) -->
       <div id="ctrl-playing" class="app hidden" style="gap:10px;">
         <div class="row">
           <button id="btn-buzz" class="btn btn-pink">Cevap Ver (20 sn)</button>
-          <button id="btn-quick-correct" class="btn btn-turkuaz" style="width:auto; white-space:nowrap; padding:14px 16px;">+400 ✓</button>
+          <button id="btn-quick-correct" class="btn btn-turkuaz" style="width:auto; white-space:nowrap; padding:15px 16px;">+400 ✓</button>
         </div>
         <button id="btn-letter" class="btn btn-ghost">Harf Al (-100 Puan)</button>
       </div>
 
-      <!-- Kontroller: Answering (Klavyeli Cevap + Anlık Puan Ekleme) -->
-      <div id="ctrl-answering" class="card hidden" style="background:rgba(0,0,0,0.44);">
+      <div id="ctrl-answering" class="card hidden" style="background:rgba(0,0,0,0.45);">
         <div class="row between">
           <strong id="ans-speaker">Cevaplanıyor</strong>
           <strong id="ans-timer" style="color:var(--turkuaz); font-size:18px;">20 sn</strong>
@@ -254,21 +395,18 @@
           </div>
         </div>
 
-        <!-- Cevap ekranının içinde direkt puan ekleme -->
         <div class="row" style="margin-top:10px;">
           <button id="btn-ans-minus" class="btn btn-danger btn-sm">-100</button>
           <button id="btn-ans-plus" class="btn btn-primary btn-sm">+100</button>
-          <button id="btn-ans-correct" class="btn btn-turkuaz" style="padding:9px 12px; font-size:13px;">Doğru (+Puan)</button>
+          <button id="btn-ans-correct" class="btn btn-turkuaz" style="padding:10px 12px; font-size:13px;">Doğru (+Puan)</button>
         </div>
       </div>
 
-      <!-- Kontroller: Revealing -->
       <div id="ctrl-revealing" class="center sub hidden" style="padding:10px;">
         Sıradaki kelimeye geçiliyor...
       </div>
     </section>
 
-    <!-- 4. LİDERLİK TABLOSU -->
     <section id="view-summary" class="app hidden">
       <div class="center" style="margin-top:16px;">
         <span class="label" style="color:rgba(255,255,255,0.6);">YARIŞMA BİTTİ</span>
@@ -296,21 +434,42 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const playerId = localStorage.getItem("ko_web_pid") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
-    localStorage.setItem("ko_web_pid", playerId);
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    const playerId = safeGet("ko_web_pid") || (window.crypto?.randomUUID ? crypto.randomUUID() : "p_" + Date.now() + "_" + Math.random().toString(36).slice(2));
+    safeSet("ko_web_pid", playerId);
 
     const nameInput = document.getElementById("player-name");
     const codeInput = document.getElementById("room-code");
-    const iosLink = document.getElementById("open-ios-app-link");
+    const manualCodeWrap = document.getElementById("manual-code-wrap");
+    const inviteBadge = document.getElementById("invite-badge");
     const errorBox = document.getElementById("entry-error");
 
-    nameInput.value = localStorage.getItem("ko_web_name") || "";
+    nameInput.value = safeGet("ko_web_name") || "";
 
-    const urlCode = (new URLSearchParams(window.location.search).get("room") || "").trim().toUpperCase();
-    if (urlCode) {
-      codeInput.value = urlCode;
-      iosLink.href = `kelimeoyunu://join/${urlCode}`;
-      iosLink.classList.remove("hidden");
+    function decodeInviteToken(token) {
+      try {
+        const normalized = token.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+        return atob(padded).trim().toUpperCase();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const inviteToken = (params.get("invite") || "").trim();
+    const legacyRoom = (params.get("room") || "").trim().toUpperCase();
+    let hiddenRoomCode = inviteToken ? decodeInviteToken(inviteToken) : legacyRoom;
+
+    if (hiddenRoomCode) {
+      manualCodeWrap.classList.add("hidden");
+      inviteBadge.classList.remove("hidden");
     }
 
     let currentRoom = null;
@@ -355,7 +514,6 @@
       return `${m}:${s}`;
     }
 
-    // Optimistic (0 ms) güncelleme + sadece değişen alanları yazma
     async function patchRoom(localChanges, firestorePayload) {
       if (!currentRoom) return;
       currentRoom = { ...currentRoom, ...localChanges };
@@ -369,21 +527,22 @@
 
     async function joinRoom() {
       const name = nameInput.value.trim();
-      const code = codeInput.value.trim().toUpperCase();
+      const code = (hiddenRoomCode || codeInput.value).trim().toUpperCase();
       showError("");
 
       if (!name) return showError("Lütfen önce oyuncu adını yaz.");
-      if (code.length < 4) return showError("Geçerli bir oda kodu gir.");
+      if (code.length < 4) return showError("Geçerli bir davet linki veya oda kodu gerekli.");
 
-      localStorage.setItem("ko_web_name", name);
+      safeSet("ko_web_name", name);
       const btn = document.getElementById("btn-join");
       btn.disabled = true;
+      btn.textContent = "Bağlanıyor...";
 
       try {
         const ref = doc(db, "rooms", code);
         const snap = await getDoc(ref);
         if (!snap.exists()) {
-          showError("Bu kodla eşleşen bir oda bulunamadı.");
+          showError("Bu oda bulunamadı veya kapatılmış.");
           return;
         }
 
@@ -409,9 +568,10 @@
         await updateDoc(ref, { players });
         startListening(code);
       } catch (err) {
-        showError("Bağlantı hatası: " + err.message);
+        showError("Bağlantı hatası oluştu. İnternetini kontrol edip tekrar dene.");
       } finally {
         btn.disabled = false;
+        btn.textContent = "Odaya Katıl";
       }
     }
 
@@ -421,7 +581,7 @@
         if (!snap.exists()) {
           currentRoom = null;
           showView("view-entry");
-          showError("Oda kapatıldı.");
+          showError("Oda kurucu tarafından kapatıldı.");
           return;
         }
         currentRoom = snap.data();
@@ -432,14 +592,14 @@
     function renderRoom(room) {
       if (room.status === "lobby") {
         showView("view-lobby");
-        document.getElementById("lobby-code").textContent = room.id;
-        document.getElementById("lobby-mode-badge").textContent =
-          room.mode === "hostControlled" ? "Sunuculu Mod (Sesli)" : "Klavyeli Yarış";
         document.getElementById("lobby-count").textContent = `${room.players.length} / 10`;
         document.getElementById("lobby-players").innerHTML = room.players.map((p) => `
           <div class="player-item">
-            <span>${esc(p.name)} ${p.id === playerId ? "<small style='opacity:.6'>(Sen)</small>" : ""}</span>
-            ${p.isHost ? `<span class="badge-host">${room.mode === "hostControlled" ? "SUNUCU" : "KURUCU"}</span>` : ""}
+            <div style="display:flex;align-items:center;">
+              <span class="avatar">${esc((p.name || "?").charAt(0).toUpperCase())}</span>
+              <span>${esc(p.name)} ${p.id === playerId ? "<small style='opacity:.6'>(Sen)</small>" : ""}</span>
+            </div>
+            ${p.isHost ? `<span class="badge-host">KURUCU</span>` : ""}
           </div>
         `).join("");
         return;
@@ -472,7 +632,6 @@
       document.getElementById("btn-score-correct").textContent = `+${potential} ✓`;
       document.getElementById("btn-ans-correct").textContent = `Doğru (+${potential})`;
 
-      // Skor Şeridi (Tıklayarak oyuncu seçilebilir)
       const scoresEl = document.getElementById("g-scores");
       scoresEl.innerHTML = room.players.map((p) => `
         <button class="score-chip ${p.id === selectedPlayerId ? "active" : ""}" data-pid="${esc(p.id)}">
@@ -486,7 +645,6 @@
         };
       });
 
-      // Puan Ekleme Çubuğu
       const editorBar = document.getElementById("score-editor-bar");
       editorBar.classList.toggle("hidden", !scoreEditorOpen);
       const targetPlayer = room.players.find((p) => p.id === selectedPlayerId) || room.players[0];
@@ -511,7 +669,7 @@
         });
         const cleanRows = rows.filter((r) => r.length > 0);
         const maxCols = Math.max(4, ...cleanRows.map((r) => r.length));
-        const tileW = Math.min(50, Math.max(26, Math.floor((Math.min(window.innerWidth, 480) - 48 - (maxCols - 1) * 5) / maxCols)));
+        const tileW = Math.min(50, Math.max(26, Math.floor((Math.min(window.innerWidth, 460) - 48 - (maxCols - 1) * 5) / maxCols)));
         const tileH = Math.round(tileW * 1.14);
         const fontSize = Math.round(tileW * 0.46);
 
@@ -544,7 +702,6 @@
         const activeP = room.players.find((p) => p.id === room.activePlayerId);
         document.getElementById("ans-speaker").textContent = `${activeP ? activeP.name : "Yarışmacı"} cevaplıyor`;
 
-        // Basan kişi hangi mod olursa olsun klavyeyle direkt cevap yazabilir
         document.getElementById("ans-kbd-box").classList.toggle("hidden", !isMeAnswering);
         const waitMsg = document.getElementById("ans-wait-msg");
         waitMsg.classList.toggle("hidden", isMeAnswering);
@@ -723,7 +880,10 @@
     document.getElementById("btn-leave-lobby").addEventListener("click", leaveRoom);
     document.getElementById("btn-leave-game").addEventListener("click", leaveRoom);
     document.getElementById("btn-leave-summary").addEventListener("click", leaveRoom);
-    document.getElementById("room-code").addEventListener("keydown", (e) => {
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") joinRoom();
+    });
+    codeInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") joinRoom();
     });
     document.getElementById("guess-input").addEventListener("keydown", (e) => {
