@@ -345,7 +345,7 @@
 
       <div class="row">
         <div id="g-scores" class="score-strip"></div>
-        <button id="btn-toggle-score" class="btn btn-sm" style="background:rgba(18,219,212,0.2); color:var(--turkuaz);">+ Puan</button>
+        <button id="btn-toggle-score" class="btn btn-sm hidden" style="background:rgba(18,219,212,0.2); color:var(--turkuaz);">+ Puan</button>
       </div>
 
       <div id="score-editor-bar" class="score-editor hidden">
@@ -372,9 +372,9 @@
       <div id="ctrl-playing" class="app hidden" style="gap:10px;">
         <div class="row">
           <button id="btn-buzz" class="btn btn-pink">Cevap Ver (20 sn)</button>
-          <button id="btn-quick-correct" class="btn btn-turkuaz" style="width:auto; white-space:nowrap; padding:15px 16px;">+400 ✓</button>
+          <button id="btn-quick-correct" class="btn btn-turkuaz hidden" style="width:auto; white-space:nowrap; padding:15px 16px;">+400 ✓</button>
         </div>
-        <button id="btn-letter" class="btn btn-ghost">Harf Al (-100 Puan)</button>
+        <button id="btn-letter" class="btn btn-ghost hidden">Harf Al (-100 Puan)</button>
       </div>
 
       <div id="ctrl-answering" class="card hidden" style="background:rgba(0,0,0,0.45);">
@@ -395,7 +395,7 @@
           </div>
         </div>
 
-        <div class="row" style="margin-top:10px;">
+        <div id="host-ans-controls" class="row hidden" style="margin-top:10px;">
           <button id="btn-ans-minus" class="btn btn-danger btn-sm">-100</button>
           <button id="btn-ans-plus" class="btn btn-primary btn-sm">+100</button>
           <button id="btn-ans-correct" class="btn btn-turkuaz" style="padding:10px 12px; font-size:13px;">Doğru (+Puan)</button>
@@ -419,7 +419,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, updateDoc, onSnapshot, Timestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, updateDoc, onSnapshot, runTransaction, Timestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD1if4ymXJq7gEaLyA_YsR4IodCmpTrvEg",
@@ -475,9 +475,11 @@
     let currentRoom = null;
     let selectedPlayerId = playerId;
     let scoreEditorOpen = false;
+    let isBuzzing = false;
     let unsub = null;
     let lastRenderKey = "";
 
+    const isHost = () => Boolean(currentRoom && currentRoom.hostId === playerId);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
     const normTr = (s) => String(s || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR").normalize("NFC");
     const getChars = (w) => Array.from(String(w || "").toLocaleUpperCase("tr-TR"));
@@ -590,6 +592,8 @@
     }
 
     function renderRoom(room) {
+      const host = room.hostId === playerId;
+
       if (room.status === "lobby") {
         showView("view-lobby");
         document.getElementById("lobby-count").textContent = `${room.players.length} / 10`;
@@ -632,6 +636,11 @@
       document.getElementById("btn-score-correct").textContent = `+${potential} ✓`;
       document.getElementById("btn-ans-correct").textContent = `Doğru (+${potential})`;
 
+      document.getElementById("btn-toggle-score").classList.toggle("hidden", !host);
+      document.getElementById("btn-quick-correct").classList.toggle("hidden", !host);
+      document.getElementById("btn-letter").classList.toggle("hidden", !host);
+      document.getElementById("host-ans-controls").classList.toggle("hidden", !host);
+
       const scoresEl = document.getElementById("g-scores");
       scoresEl.innerHTML = room.players.map((p) => `
         <button class="score-chip ${p.id === selectedPlayerId ? "active" : ""}" data-pid="${esc(p.id)}">
@@ -646,7 +655,7 @@
       });
 
       const editorBar = document.getElementById("score-editor-bar");
-      editorBar.classList.toggle("hidden", !scoreEditorOpen);
+      editorBar.classList.toggle("hidden", !host || !scoreEditorOpen);
       const targetPlayer = room.players.find((p) => p.id === selectedPlayerId) || room.players[0];
       if (targetPlayer) {
         document.getElementById("score-target-name").textContent = targetPlayer.name;
@@ -686,7 +695,7 @@
       }
 
       const toast = document.getElementById("g-toast");
-      if (room.status === "revealingResult" && room.lastEventMessage) {
+      if ((room.status === "revealingResult" || room.status === "playing") && room.lastEventMessage) {
         toast.textContent = room.lastEventMessage;
         toast.className = "toast " + (room.lastEventIsPositive === true ? "pos" : room.lastEventIsPositive === false ? "neg" : "neu");
       } else {
@@ -697,6 +706,7 @@
       document.getElementById("ctrl-playing").classList.toggle("hidden", room.status !== "playing");
       document.getElementById("ctrl-answering").classList.toggle("hidden", room.status !== "answering");
       document.getElementById("ctrl-revealing").classList.toggle("hidden", room.status !== "revealingResult");
+      document.getElementById("btn-buzz").disabled = isBuzzing || room.status !== "playing" || Boolean(room.activePlayerId);
 
       if (room.status === "answering") {
         const activeP = room.players.find((p) => p.id === room.activePlayerId);
@@ -745,23 +755,39 @@
     setInterval(updateTimers, 200);
 
     async function pressBuzz() {
-      if (!currentRoom || currentRoom.status !== "playing") return;
+      if (!currentRoom || currentRoom.status !== "playing" || currentRoom.activePlayerId || isBuzzing) return;
+      isBuzzing = true;
+      document.getElementById("btn-buzz").disabled = true;
+
       const remaining = calcMainTime(currentRoom);
       const deadline = Timestamp.fromDate(new Date(Date.now() + 20000));
-      selectedPlayerId = playerId;
+      const ref = doc(db, "rooms", currentRoom.id);
 
-      const payload = {
-        mainTimeStored: remaining,
-        status: "answering",
-        activePlayerId: playerId,
-        answerDeadline: deadline,
-        lastEventMessage: ""
-      };
-      await patchRoom(payload, payload);
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data.status !== "playing" || data.activePlayerId) return;
+
+          tx.update(ref, {
+            mainTimeStored: remaining,
+            status: "answering",
+            activePlayerId: playerId,
+            answerDeadline: deadline,
+            lastEventMessage: ""
+          });
+        });
+      } catch (err) {
+        console.error(err);
+      } finally {
+        isBuzzing = false;
+        if (currentRoom) renderRoom(currentRoom);
+      }
     }
 
     async function revealLetter() {
-      if (!currentRoom || currentRoom.status !== "playing") return;
+      if (!currentRoom || !isHost() || currentRoom.status !== "playing") return;
       const word = currentRoom.words?.[currentRoom.currentIndex];
       if (!word) return;
       const revealed = new Set(currentRoom.revealedIndices || []);
@@ -770,7 +796,11 @@
 
       const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
       const nextRevealed = [...(currentRoom.revealedIndices || []), pick];
-      const payload = { revealedIndices: nextRevealed };
+      const payload = {
+        revealedIndices: nextRevealed,
+        lastEventMessage: "",
+        lastEventIsPositive: null
+      };
 
       if (unrevealed.length === 1) {
         payload.mainTimeStored = calcMainTime(currentRoom);
@@ -782,14 +812,16 @@
     }
 
     async function adjustScore(targetId, delta) {
-      if (!currentRoom) return;
+      if (!currentRoom || !isHost()) return;
       const id = targetId || selectedPlayerId || playerId;
       const players = currentRoom.players.map((p) => p.id === id ? { ...p, score: p.score + delta } : p);
       await patchRoom({ players }, { players });
     }
 
-    async function awardCorrect(targetId) {
+    async function awardCorrect(targetId, fromKeyboard = false) {
       if (!currentRoom || (currentRoom.status !== "playing" && currentRoom.status !== "answering")) return;
+      if (!fromKeyboard && !isHost()) return;
+
       const word = currentRoom.words?.[currentRoom.currentIndex];
       if (!word) return;
       const winnerId = targetId || currentRoom.activePlayerId || selectedPlayerId || playerId;
@@ -819,7 +851,7 @@
 
       if (guess === target) {
         gi.value = "";
-        await awardCorrect(playerId);
+        await awardCorrect(playerId, true);
       } else {
         gi.value = "";
         document.getElementById("ans-wrong").classList.remove("hidden");
@@ -836,9 +868,10 @@
 
       const payload = {
         players,
-        revealedIndices: allIdx,
+        activePlayerId: null,
         answerDeadline: null,
-        status: "revealingResult",
+        mainTimeSyncedAt: Timestamp.now(),
+        status: "playing",
         lastEventMessage: `${me ? me.name : "Yarışmacı"} bilemedi (-${penalty} Puan)`,
         lastEventIsPositive: false
       };
@@ -860,22 +893,23 @@
 
     document.getElementById("btn-join").addEventListener("click", joinRoom);
     document.getElementById("btn-buzz").addEventListener("click", pressBuzz);
-    document.getElementById("btn-quick-correct").addEventListener("click", () => awardCorrect(selectedPlayerId));
+    document.getElementById("btn-quick-correct").addEventListener("click", () => awardCorrect(selectedPlayerId, false));
     document.getElementById("btn-letter").addEventListener("click", revealLetter);
     document.getElementById("btn-submit-guess").addEventListener("click", submitGuess);
     document.getElementById("btn-pass").addEventListener("click", passGuess);
 
     document.getElementById("btn-toggle-score").addEventListener("click", () => {
+      if (!isHost()) return;
       scoreEditorOpen = !scoreEditorOpen;
       if (currentRoom) renderRoom(currentRoom);
     });
     document.getElementById("btn-score-minus").addEventListener("click", () => adjustScore(selectedPlayerId, -100));
     document.getElementById("btn-score-plus").addEventListener("click", () => adjustScore(selectedPlayerId, 100));
-    document.getElementById("btn-score-correct").addEventListener("click", () => awardCorrect(selectedPlayerId));
+    document.getElementById("btn-score-correct").addEventListener("click", () => awardCorrect(selectedPlayerId, false));
 
     document.getElementById("btn-ans-minus").addEventListener("click", () => adjustScore(currentRoom?.activePlayerId || selectedPlayerId, -100));
     document.getElementById("btn-ans-plus").addEventListener("click", () => adjustScore(currentRoom?.activePlayerId || selectedPlayerId, 100));
-    document.getElementById("btn-ans-correct").addEventListener("click", () => awardCorrect(currentRoom?.activePlayerId || selectedPlayerId));
+    document.getElementById("btn-ans-correct").addEventListener("click", () => awardCorrect(currentRoom?.activePlayerId || selectedPlayerId, false));
 
     document.getElementById("btn-leave-lobby").addEventListener("click", leaveRoom);
     document.getElementById("btn-leave-game").addEventListener("click", leaveRoom);
