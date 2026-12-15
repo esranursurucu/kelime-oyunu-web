@@ -142,13 +142,42 @@
       transition: transform 0.08s, opacity 0.15s, box-shadow 0.2s;
     }
     .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
     .btn-primary { background: linear-gradient(95deg, var(--turkuaz), var(--mor)); box-shadow: 0 8px 22px rgba(18, 219, 212, 0.28); }
     .btn-pink { background: linear-gradient(95deg, var(--mor), var(--pembe)); box-shadow: 0 8px 22px rgba(242, 76, 168, 0.28); }
+    .btn-locked { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.6); box-shadow: none; }
     .btn-turkuaz { background: var(--turkuaz); color: #052024; }
     .btn-ghost { background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border); font-size: 14px; padding: 12px; }
     .btn-danger { background: rgba(242, 76, 168, 0.3); border: 1px solid rgba(242, 76, 168, 0.55); }
     .btn-sm { width: auto; padding: 9px 14px; font-size: 13px; border-radius: 12px; }
+    .btn-eye {
+      width: auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-eye.active {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: rgba(250, 204, 21, 0.55);
+      color: var(--altin);
+    }
+    .host-answer-pill {
+      margin: 10px auto 0;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--altin);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+    }
     .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
     .error-box {
@@ -212,6 +241,7 @@
     .score-chip {
       flex-shrink: 0;
       display: flex;
+      align-items: center;
       gap: 6px;
       padding: 8px 13px;
       border-radius: 999px;
@@ -223,7 +253,9 @@
       color: #fff;
     }
     .score-chip.active { background: rgba(148, 77, 247, 0.42); border-color: var(--pembe); }
+    .score-chip.locked { background: rgba(255, 255, 255, 0.04); border-color: rgba(242, 76, 168, 0.42); color: rgba(255, 255, 255, 0.58); }
     .score-chip span { color: var(--turkuaz); font-weight: 900; }
+    .score-chip.locked span { color: rgba(255, 255, 255, 0.5); }
     .score-editor {
       display: flex;
       align-items: center;
@@ -360,9 +392,13 @@
       <div class="card">
         <div class="row between">
           <span id="g-cat" class="pill" style="background:rgba(148,77,247,0.35); font-size:11px;"></span>
-          <span id="g-len" class="sub" style="margin:0; font-weight:800;"></span>
+          <div class="row" style="gap:8px;">
+            <span id="g-len" class="sub" style="margin:0; font-weight:800;"></span>
+            <button id="btn-host-eye" class="btn-eye hidden">Cevabı Gör</button>
+          </div>
         </div>
         <div id="g-clue" class="clue-text"></div>
+        <div id="host-answer-pill" class="host-answer-pill hidden"></div>
       </div>
 
       <div id="g-hex-board" class="hex-board"></div>
@@ -374,7 +410,10 @@
           <button id="btn-buzz" class="btn btn-pink">Cevap Ver (20 sn)</button>
           <button id="btn-quick-correct" class="btn btn-turkuaz hidden" style="width:auto; white-space:nowrap; padding:15px 16px;">+400 ✓</button>
         </div>
-        <button id="btn-letter" class="btn btn-ghost hidden">Harf Al (-100 Puan)</button>
+        <div id="host-playing-row" class="row hidden">
+          <button id="btn-letter" class="btn btn-ghost">Harf Al (-100 Puan)</button>
+          <button id="btn-host-skip" class="btn btn-danger" style="width:auto; white-space:nowrap; padding:12px 16px;">Geç</button>
+        </div>
       </div>
 
       <div id="ctrl-answering" class="card hidden" style="background:rgba(0,0,0,0.45);">
@@ -440,6 +479,9 @@
     function safeSet(key, val) {
       try { localStorage.setItem(key, val); } catch (_) {}
     }
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
 
     const playerId = safeGet("ko_web_pid") || (window.crypto?.randomUUID ? crypto.randomUUID() : "p_" + Date.now() + "_" + Math.random().toString(36).slice(2));
     safeSet("ko_web_pid", playerId);
@@ -475,11 +517,14 @@
     let currentRoom = null;
     let selectedPlayerId = playerId;
     let scoreEditorOpen = false;
+    let showHostAnswer = false;
+    let lastWordIndex = -1;
     let isBuzzing = false;
     let unsub = null;
     let lastRenderKey = "";
 
     const isHost = () => Boolean(currentRoom && currentRoom.hostId === playerId);
+    const getLockedSet = (room) => new Set(Array.isArray(room?.lockedPlayerIds) ? room.lockedPlayerIds : []);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
     const normTr = (s) => String(s || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR").normalize("NFC");
     const getChars = (w) => Array.from(String(w || "").toLocaleUpperCase("tr-TR"));
@@ -568,6 +613,7 @@
 
         selectedPlayerId = playerId;
         await updateDoc(ref, { players });
+        safeSet("ko_web_active_room", code);
         startListening(code);
       } catch (err) {
         showError("Bağlantı hatası oluştu. İnternetini kontrol edip tekrar dene.");
@@ -577,22 +623,61 @@
       }
     }
 
+    async function tryAutoReconnect() {
+      const targetCode = hiddenRoomCode || safeGet("ko_web_active_room") || "";
+      if (!targetCode) return;
+      try {
+        const snap = await getDoc(doc(db, "rooms", targetCode));
+        if (!snap.exists()) {
+          if (!hiddenRoomCode) safeRemove("ko_web_active_room");
+          return;
+        }
+        const room = snap.data();
+        const players = Array.isArray(room.players) ? room.players : [];
+        const amIIn = players.some((p) => p.id === playerId);
+        if (amIIn && room.status !== "finished") {
+          safeSet("ko_web_active_room", targetCode);
+          selectedPlayerId = playerId;
+          startListening(targetCode);
+        } else if (!hiddenRoomCode) {
+          safeRemove("ko_web_active_room");
+        }
+      } catch (_) {}
+    }
+
     function startListening(code) {
       if (unsub) unsub();
       unsub = onSnapshot(doc(db, "rooms", code), (snap) => {
         if (!snap.exists()) {
           currentRoom = null;
+          safeRemove("ko_web_active_room");
           showView("view-entry");
           showError("Oda kurucu tarafından kapatıldı.");
           return;
         }
-        currentRoom = snap.data();
+        const data = snap.data();
+        const stillInRoom = Array.isArray(data.players) && data.players.some((p) => p.id === playerId);
+        if (!stillInRoom) {
+          currentRoom = null;
+          safeRemove("ko_web_active_room");
+          if (unsub) unsub();
+          unsub = null;
+          showView("view-entry");
+          return;
+        }
+        currentRoom = data;
+        if (currentRoom.currentIndex !== lastWordIndex) {
+          lastWordIndex = currentRoom.currentIndex;
+          showHostAnswer = false;
+        }
         renderRoom(currentRoom);
       });
     }
 
     function renderRoom(room) {
       const host = room.hostId === playerId;
+      const lockedSet = getLockedSet(room);
+      const isMeLocked = lockedSet.has(playerId);
 
       if (room.status === "lobby") {
         showView("view-lobby");
@@ -638,15 +723,31 @@
 
       document.getElementById("btn-toggle-score").classList.toggle("hidden", !host);
       document.getElementById("btn-quick-correct").classList.toggle("hidden", !host);
-      document.getElementById("btn-letter").classList.toggle("hidden", !host);
+      document.getElementById("host-playing-row").classList.toggle("hidden", !host);
       document.getElementById("host-ans-controls").classList.toggle("hidden", !host);
 
+      const eyeBtn = document.getElementById("btn-host-eye");
+      eyeBtn.classList.toggle("hidden", !host);
+      eyeBtn.classList.toggle("active", host && showHostAnswer);
+      eyeBtn.textContent = showHostAnswer ? "Gizle" : "Cevabı Gör";
+
+      const answerPill = document.getElementById("host-answer-pill");
+      if (host && showHostAnswer && word) {
+        answerPill.textContent = `CEVAP: ${String(word.word || "").toLocaleUpperCase("tr-TR")}`;
+        answerPill.classList.remove("hidden");
+      } else {
+        answerPill.classList.add("hidden");
+      }
+
       const scoresEl = document.getElementById("g-scores");
-      scoresEl.innerHTML = room.players.map((p) => `
-        <button class="score-chip ${p.id === selectedPlayerId ? "active" : ""}" data-pid="${esc(p.id)}">
-          ${esc(p.name)} <span>${p.score}</span>
-        </button>
-      `).join("");
+      scoresEl.innerHTML = room.players.map((p) => {
+        const pLocked = lockedSet.has(p.id);
+        return `
+          <button class="score-chip ${p.id === selectedPlayerId ? "active" : ""} ${pLocked ? "locked" : ""}" data-pid="${esc(p.id)}">
+            ${pLocked ? "🔒 " : ""}${esc(p.name)} <span>${p.score}</span>
+          </button>
+        `;
+      }).join("");
       scoresEl.querySelectorAll(".score-chip").forEach((chip) => {
         chip.onclick = () => {
           selectedPlayerId = chip.dataset.pid;
@@ -706,7 +807,11 @@
       document.getElementById("ctrl-playing").classList.toggle("hidden", room.status !== "playing");
       document.getElementById("ctrl-answering").classList.toggle("hidden", room.status !== "answering");
       document.getElementById("ctrl-revealing").classList.toggle("hidden", room.status !== "revealingResult");
-      document.getElementById("btn-buzz").disabled = isBuzzing || room.status !== "playing" || Boolean(room.activePlayerId);
+
+      const buzzBtn = document.getElementById("btn-buzz");
+      buzzBtn.disabled = isMeLocked || isBuzzing || room.status !== "playing" || Boolean(room.activePlayerId);
+      buzzBtn.className = isMeLocked ? "btn btn-locked" : "btn btn-pink";
+      buzzBtn.textContent = isMeLocked ? "🔒 Bu Kelimede Kilitlisin" : "Cevap Ver (20 sn)";
 
       if (room.status === "answering") {
         const activeP = room.players.find((p) => p.id === room.activePlayerId);
@@ -753,9 +858,14 @@
     }
 
     setInterval(updateTimers, 200);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) updateTimers();
+    });
 
     async function pressBuzz() {
       if (!currentRoom || currentRoom.status !== "playing" || currentRoom.activePlayerId || isBuzzing) return;
+      if (getLockedSet(currentRoom).has(playerId)) return;
+
       isBuzzing = true;
       document.getElementById("btn-buzz").disabled = true;
 
@@ -768,7 +878,8 @@
           const snap = await tx.get(ref);
           if (!snap.exists()) return;
           const data = snap.data();
-          if (data.status !== "playing" || data.activePlayerId) return;
+          const locked = Array.isArray(data.lockedPlayerIds) ? data.lockedPlayerIds : [];
+          if (data.status !== "playing" || data.activePlayerId || locked.includes(playerId)) return;
 
           tx.update(ref, {
             mainTimeStored: remaining,
@@ -808,6 +919,23 @@
         payload.lastEventMessage = "Tüm harfler açıldı (0 Puan)";
         payload.lastEventIsPositive = null;
       }
+      await patchRoom(payload, payload);
+    }
+
+    async function hostRevealAndAdvance() {
+      if (!currentRoom || !isHost() || currentRoom.status !== "playing") return;
+      const word = currentRoom.words?.[currentRoom.currentIndex];
+      if (!word) return;
+      const allIdx = getLetterIndices(word.word);
+      const payload = {
+        mainTimeStored: calcMainTime(currentRoom),
+        revealedIndices: allIdx,
+        activePlayerId: null,
+        answerDeadline: null,
+        status: "revealingResult",
+        lastEventMessage: `Cevap: ${String(word.word || "").toLocaleUpperCase("tr-TR")}`,
+        lastEventIsPositive: null
+      };
       await patchRoom(payload, payload);
     }
 
@@ -861,21 +989,40 @@
     async function passGuess() {
       if (!currentRoom || currentRoom.status !== "answering" || currentRoom.activePlayerId !== playerId) return;
       const word = currentRoom.words?.[currentRoom.currentIndex];
+      if (!word) return;
       const allIdx = getLetterIndices(word.word);
       const penalty = allIdx.length * 100;
       const players = currentRoom.players.map((p) => p.id === playerId ? { ...p, score: p.score - penalty } : p);
       const me = players.find((p) => p.id === playerId);
+      const lockedSet = getLockedSet(currentRoom);
+      lockedSet.add(playerId);
+      const updatedLocked = Array.from(lockedSet);
 
-      const payload = {
-        players,
-        activePlayerId: null,
-        answerDeadline: null,
-        mainTimeSyncedAt: Timestamp.now(),
-        status: "playing",
-        lastEventMessage: `${me ? me.name : "Yarışmacı"} bilemedi (-${penalty} Puan)`,
-        lastEventIsPositive: false
-      };
-      await patchRoom(payload, payload);
+      if (lockedSet.size >= players.length) {
+        const payload = {
+          players,
+          lockedPlayerIds: updatedLocked,
+          revealedIndices: allIdx,
+          activePlayerId: null,
+          answerDeadline: null,
+          status: "revealingResult",
+          lastEventMessage: `Kimse bilemedi • ${String(word.word || "").toLocaleUpperCase("tr-TR")}`,
+          lastEventIsPositive: false
+        };
+        await patchRoom(payload, payload);
+      } else {
+        const payload = {
+          players,
+          lockedPlayerIds: updatedLocked,
+          activePlayerId: null,
+          answerDeadline: null,
+          mainTimeSyncedAt: Timestamp.now(),
+          status: "playing",
+          lastEventMessage: `${me ? me.name : "Yarışmacı"} bilemedi (-${penalty} Puan)`,
+          lastEventIsPositive: false
+        };
+        await patchRoom(payload, payload);
+      }
     }
 
     async function leaveRoom() {
@@ -883,6 +1030,7 @@
       if (unsub) unsub();
       unsub = null;
       currentRoom = null;
+      safeRemove("ko_web_active_room");
       showView("view-entry");
       if (!leaving) return;
       try {
@@ -895,8 +1043,15 @@
     document.getElementById("btn-buzz").addEventListener("click", pressBuzz);
     document.getElementById("btn-quick-correct").addEventListener("click", () => awardCorrect(selectedPlayerId, false));
     document.getElementById("btn-letter").addEventListener("click", revealLetter);
+    document.getElementById("btn-host-skip").addEventListener("click", hostRevealAndAdvance);
     document.getElementById("btn-submit-guess").addEventListener("click", submitGuess);
     document.getElementById("btn-pass").addEventListener("click", passGuess);
+
+    document.getElementById("btn-host-eye").addEventListener("click", () => {
+      if (!isHost()) return;
+      showHostAnswer = !showHostAnswer;
+      if (currentRoom) renderRoom(currentRoom);
+    });
 
     document.getElementById("btn-toggle-score").addEventListener("click", () => {
       if (!isHost()) return;
@@ -923,6 +1078,8 @@
     document.getElementById("guess-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") submitGuess();
     });
+
+    tryAutoReconnect();
   </script>
 </body>
 </html>
